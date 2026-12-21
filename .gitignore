@@ -14,8 +14,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
 var/
@@ -221,3 +219,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Env variants (Next.js uses .env.local)
+.env.*
+!.env.example
+
+# Resumes contain personal data: never commit them
+*.pdf
+*.docx
+uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
