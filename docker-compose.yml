@@ -2,6 +2,7 @@ services:
   db:
     image: pgvector/pgvector:pg16
     container_name: hireiq-db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: hireiq
       POSTGRES_PASSWORD: hireiq
