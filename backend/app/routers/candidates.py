@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.services.gemini_extractor import ExtractionError, extract_resume_data
 
 from app.database import get_db
 from app.models import Candidate
@@ -54,3 +55,20 @@ def get_candidate(candidate_id: int, db: Session = Depends(get_db)):
         "resume_text": candidate.resume_text,
         "created_at": candidate.created_at,
     }
+@router.post("/{candidate_id}/parse")
+def parse_candidate(candidate_id: int, db: Session = Depends(get_db)):
+    candidate = db.get(Candidate, candidate_id)
+    if candidate is None:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+
+    try:
+        parsed = extract_resume_data(candidate.resume_text)
+    except ExtractionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    candidate.parsed_data = parsed.model_dump()
+    candidate.name = parsed.name
+    candidate.email = parsed.email
+    db.commit()
+
+    return {"id": candidate.id, "parsed_data": candidate.parsed_data}
